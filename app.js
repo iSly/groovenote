@@ -71,7 +71,8 @@ function renderNotation(){
    const e=data.tracks[id][i];if(!e||!e.active)continue;
    const note=document.createElement("span");
    note.className="print-note "+(id==="HH"||id==="CR"||id==="RD"?"cymbal ":"")+e.dynamic+(id==="HH"&&e.articulation==="open"?" open-hat":"");
-   note.style.top=positions[id]+"px";cell.appendChild(note);
+   note.style.top=positions[id]+"px";
+   const stem=document.createElement("span");stem.className="print-stem";note.appendChild(stem);cell.appendChild(note);
    const hand=document.createElement("span");hand.className="print-hand";
    hand.textContent=e.hand;hand.style.top=(positions[id]+10)+"px";cell.appendChild(hand);
   }
