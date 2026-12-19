@@ -154,3 +154,30 @@ main{max-width:1100px;margin:26px auto;padding:0 18px}.project-head{display:flex
 .print-note{overflow:visible}
 .print-stem{position:absolute;left:8px;bottom:3px;height:25px;border-left:1.2px solid #17212b;pointer-events:none}
 .print-note.cymbal .print-stem{left:0}
+
+/* Fix PDF contrast: force a white score surface in iOS print preview */
+.print-notation,
+.print-notation .print-heading,
+.print-notation .print-count,
+.print-notation .print-staff,
+.print-notation .print-cell{
+ background-color:#ffffff!important;
+ color:#17212b!important;
+}
+.print-notation .print-staff{
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 19px,#7d8b94 20px,#7d8b94 21px)!important;
+}
+.print-notation .print-note,
+.print-notation .print-note:not(.cymbal){
+ background:#17212b!important;
+}
+.print-notation .print-note.cymbal{background:transparent!important}
+.print-notation .print-stem{border-left-color:#17212b!important}
+.print-notation .print-hand,
+.print-notation .print-count-cell,
+.print-notation .print-legend,
+.print-notation .print-heading{color:#17212b!important}
+.print-notation .print-barline{border-right-color:#17212b!important}
+@media print{
+ .print-notation,.print-notation *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
