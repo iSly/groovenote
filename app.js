@@ -39,9 +39,9 @@ $("exportBtn").addEventListener("click",()=>{data.bars=bars;const blob=new Blob(
 $("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{data=JSON.parse(await f.text());bars=Math.max(1,data.bars||1);data.tempo=data.tempo||100;ensure();selectedStep=0;render();toast("Projekt importiert.");}catch{toast("Datei konnte nicht gelesen werden.");}e.target.value="";});
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
 $("printBtn").addEventListener("click",()=>window.print());
-function getAudio(){
+async function getAudio(){
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- if(audio.state==="suspended")audio.resume();
+ if(audio.state!=="running")await audio.resume();
  return audio;
 }
 function envelopeGain(ac,time,peak,attack,decay){
@@ -74,7 +74,7 @@ function playStep(index){for(const [id] of instruments){const e=data.tracks[id][
 function stop(){playing=false;clearInterval(timer);timer=null;$("#playBtn").textContent="▶ Wiedergabe";}
 $("#playBtn").addEventListener("click",()=>{
  if(playing){stop();return;}
- getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
+ await getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
  let beat=0;const total=bars*stepsPerBar;playStep(beat);beat=(beat+1)%total;
  timer=setInterval(()=>{playStep(beat);beat=(beat+1)%total;},60000/data.tempo/4);
 });
