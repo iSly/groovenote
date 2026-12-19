@@ -100,3 +100,14 @@ main{max-width:1100px;margin:26px auto;padding:0 18px}.project-head{display:flex
 .matrix-note.ghost{opacity:.5}
 .matrix-cell small{font-size:9px;color:#c2d1da;line-height:12px}
 @media(max-width:700px){.matrix-row{min-height:48px}.matrix-label{font-size:10px!important}.matrix-cell{height:44px}}
+
+/* Open hi-hat long-press picker */
+.matrix-cell{touch-action:pan-y}
+.matrix-note.open-hat{font-size:22px;color:#8bd0ff;text-shadow:0 0 5px #45a9ef55}
+.notehead.open-hat-note{width:12px;height:9px;background:transparent;border:1.5px solid #17212b}
+.hat-choice-menu{
+ position:fixed;z-index:1000;min-width:168px;padding:6px;display:flex;flex-direction:column;gap:5px;
+ background:#172530;border:1px solid #4b6578;border-radius:12px;box-shadow:0 10px 32px #0009;
+}
+.hat-choice-menu button{width:100%;text-align:left;padding:11px 12px;border-radius:8px;font-size:13px;background:#243744;border:1px solid #3b5263}
+.hat-choice-menu button:active,.hat-choice-menu button:hover{background:#28516b;border-color:#45a9ef}
