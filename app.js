@@ -54,8 +54,8 @@ function noiseSource(ac,time,duration){
  if(!noiseBuffer){noiseBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
  const src=ac.createBufferSource();src.buffer=noiseBuffer;src.start(time);src.stop(time+duration);return src;
 }
-function drumHit(id,dynamic="normal"){
- const ac=getAudio(),t=ac.currentTime,level=dynamic==="accent"?1.35:dynamic==="ghost"?.32:.8;
+function drumHit(ac,id,dynamic="normal"){
+ const t=ac.currentTime,level=dynamic==="accent"?1.35:dynamic==="ghost"?.32:.8;
  if(id==="BD"){
   const o=ac.createOscillator(),g=envelopeGain(ac,t,.9*level,.004,.22);o.type="sine";o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(43,t+.13);o.connect(g);o.start(t);o.stop(t+.24);
  }else if(id==="SN"){
@@ -70,13 +70,13 @@ function drumHit(id,dynamic="normal"){
   [1,1.34,1.78,2.4].forEach((ratio,i)=>{const o=ac.createOscillator(),og=envelopeGain(ac,t,(id==="CR"?.035:.045)*level,.002,id==="CR"?.65:.28);o.type="square";o.frequency.value=230*ratio*(i+1);o.connect(og);o.start(t);o.stop(t+(id==="CR"?.7:.32));});
  }
 }
-function playStep(index){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)drumHit(id,e.dynamic);}}
+function playStep(index,ac){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)drumHit(ac,id,e.dynamic);}}
 function stop(){playing=false;clearInterval(timer);timer=null;$("#playBtn").textContent="▶ Wiedergabe";}
-$("#playBtn").addEventListener("click",()=>{
+$("#playBtn").addEventListener("click",async()=>{
  if(playing){stop();return;}
- await getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
- let beat=0;const total=bars*stepsPerBar;playStep(beat);beat=(beat+1)%total;
- timer=setInterval(()=>{playStep(beat);beat=(beat+1)%total;},60000/data.tempo/4);
+ const ac=await getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
+ let beat=0;const total=bars*stepsPerBar;playStep(beat,ac);beat=(beat+1)%total;
+ timer=setInterval(()=>{playStep(beat,ac);beat=(beat+1)%total;},60000/data.tempo/4);
 });
 $("#stopBtn").addEventListener("click",stop);
 window.addEventListener("beforeunload",()=>{if(playing)stop();});
