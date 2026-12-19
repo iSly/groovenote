@@ -10,8 +10,20 @@ function autoHands(){for(const [id] of instruments){let prev="L";data.tracks[id]
 function render(){
  ensure();$("title").value=data.title;$("bpm").value=data.tempo;$("bpmValue").textContent=data.tempo;$("barCount").textContent=bars;
  document.querySelectorAll("[data-inst]").forEach(b=>b.classList.toggle("selected",b.dataset.inst===selectedInst));
- const track=data.tracks[selectedInst];$("beatGrid").innerHTML="";
- track.forEach((e,i)=>{const b=document.createElement("button");b.className="step"+(e.active?" active":"")+(i===selectedStep?" selected":"");let sym=e.dynamic==="accent"?"›":e.dynamic==="ghost"?"·":e.active?"●":"–";b.innerHTML=`<span class="num">${i%16+1}</span><span class="symbol">${e.active?sym:""}</span><span class="hand">${e.active?e.hand:""}</span>`;b.addEventListener("click",()=>{if(selectedStep===i){e.active=!e.active;}else{selectedStep=i;}render();});b.addEventListener("contextmenu",ev=>{ev.preventDefault();selectedStep=i;render();});$("beatGrid").appendChild(b);});
+ const grid=$("beatGrid");grid.innerHTML="";
+ const total=bars*stepsPerBar,cols=`75px repeat(${total},minmax(28px,1fr))`;
+ const head=document.createElement("div");head.className="matrix-row matrix-head";head.style.gridTemplateColumns=cols;
+ const blank=document.createElement("div");blank.className="matrix-label";blank.textContent="";head.appendChild(blank);
+ for(let i=0;i<total;i++){const tick=document.createElement("div");tick.className="matrix-tick"+(i%4===0?" beat-start":"");tick.textContent=i%16===0?String(Math.floor(i/16)+1):(["e","","a"][((i%4)+3)%4]||"&");if(i%4===1)tick.textContent="e";else if(i%4===2)tick.textContent="&";else if(i%4===3)tick.textContent="a";head.appendChild(tick);}
+ grid.appendChild(head);
+ instruments.forEach(([id,name])=>{
+  const row=document.createElement("div");row.className="matrix-row";row.style.gridTemplateColumns=cols;
+  const label=document.createElement("button");label.className="matrix-label"+(id===selectedInst?" selected-label":"");label.textContent=name;label.addEventListener("click",()=>{selectedInst=id;render();});row.appendChild(label);
+  data.tracks[id].forEach((e,i)=>{const cell=document.createElement("button");cell.className="matrix-cell"+(e.active?" active":"")+(i===selectedStep&&id===selectedInst?" selected":"")+(i%4===0?" beat-start":"");cell.setAttribute("aria-label",name+", Schritt "+(i+1)+(e.active?", aktiv":", leer"));
+   if(e.active){const mark=document.createElement("span");mark.className="matrix-note "+(id==="HH"||id==="CR"||id==="RD"?" cymbal":"")+(e.dynamic==="accent"?" accent":e.dynamic==="ghost"?" ghost":"");mark.textContent=e.dynamic==="accent"?"◆":e.dynamic==="ghost"?"·":(id==="HH"||id==="CR"||id==="RD"?"◇":"◆");cell.appendChild(mark);const hand=document.createElement("small");hand.textContent=e.hand;cell.appendChild(hand);}
+   cell.addEventListener("click",()=>{selectedInst=id;selectedStep=i;e.active=!e.active;render();});row.appendChild(cell);
+  });grid.appendChild(row);
+ });
  $("selectedTitle").textContent=`Schritt ${selectedStep+1} · ${instruments.find(x=>x[0]===selectedInst)[1]}`;
  const e=current();$("activeToggle").checked=e.active;$("eventStatus").textContent=e.active?"Schlag aktiv":"Kein Schlag";$("eventStatus").classList.toggle("active",e.active);
  document.querySelectorAll("[data-hand]").forEach(b=>b.classList.toggle("chosen",b.dataset.hand===e.hand));
