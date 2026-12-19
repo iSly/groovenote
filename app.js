@@ -49,6 +49,23 @@ function envelopeGain(ac,time,peak,attack,decay){
  g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),time+attack);
  g.gain.exponentialRampToValueAtTime(.0001,time+attack+decay);g.connect(ac.destination);return g;
 }
+// Real acoustic samples: Pearl Master Studio Pack by enoe, CC BY 3.0.
+const sampleBase="https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/";
+const sampleFiles={HH:"hihat-closed.wav",SN:"snare-01.wav",BD:"kick-01.wav",T1:"tom-01.wav",T2:"tom-02.wav",CR:"crash-01.wav",RD:"ride-01.wav"};
+const sampleBuffers={};
+async function loadSamples(ac){
+ await Promise.all(Object.entries(sampleFiles).map(async([id,file])=>{
+  if(sampleBuffers[id])return;
+  try{const response=await fetch(sampleBase+file);if(!response.ok)throw new Error("HTTP "+response.status);sampleBuffers[id]=await ac.decodeAudioData(await response.arrayBuffer());}
+  catch(err){console.warn("Sample nicht geladen:",file,err);}
+ }));
+}
+function playSample(ac,id,dynamic){
+ const buffer=sampleBuffers[id];if(!buffer){drumHit(ac,id,dynamic);return;}
+ const source=ac.createBufferSource(),gain=ac.createGain();source.buffer=buffer;
+ gain.gain.value=dynamic==="accent"?1:dynamic==="ghost"?.28:.72;
+ source.connect(gain);gain.connect(ac.destination);source.start();
+}
 let noiseBuffer=null;
 function noiseSource(ac,time,duration){
  if(!noiseBuffer){noiseBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
@@ -70,7 +87,7 @@ function drumHit(ac,id,dynamic="normal"){
   [1,1.34,1.78,2.4].forEach((ratio,i)=>{const o=ac.createOscillator(),og=envelopeGain(ac,t,(id==="CR"?.035:.045)*level,.002,id==="CR"?.65:.28);o.type="square";o.frequency.value=230*ratio*(i+1);o.connect(og);o.start(t);o.stop(t+(id==="CR"?.7:.32));});
  }
 }
-function playStep(index,ac){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)drumHit(ac,id,e.dynamic);}}
+function playStep(index,ac){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)playSample(ac,id,e.dynamic);}}
 function stop(){playing=false;clearInterval(timer);timer=null;$("playBtn").textContent="▶ Wiedergabe";}
 $("playBtn").addEventListener("click",async()=>{
  if(playing){stop();return;}
