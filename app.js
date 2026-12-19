@@ -7,20 +7,21 @@ function ensure(){for(const [id] of instruments){if(!data.tracks[id])data.tracks
 function current(){return data.tracks[selectedInst][selectedStep];}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800);}
 function autoHands(){for(const [id] of instruments){let prev="L";data.tracks[id].forEach(e=>{if(e.active&&!e.manualHand){e.hand=prev==="R"?"L":"R";prev=e.hand;}else if(e.active)prev=e.hand;});}}
-let hatMenu=null,longPressTriggered=false;
-document.addEventListener("contextmenu",e=>{if(e.target.closest(".matrix-cell"))e.preventDefault();});
-function closeHatMenu(){if(hatMenu){hatMenu.remove();hatMenu=null;}}
-function showHatMenu(anchor,step){
- closeHatMenu();
- const e=data.tracks.HH[step],rect=anchor.getBoundingClientRect();
- const menu=document.createElement("div");menu.className="hat-choice-menu";
- menu.innerHTML='<button type="button" data-hat="closed">Closed Hi-Hat</button><button type="button" data-hat="open">Open Hi-Hat</button>';
- menu.style.left=Math.max(8,Math.min(window.innerWidth-176,rect.left+rect.width/2-84))+"px";
- menu.style.top=Math.max(8,Math.min(window.innerHeight-110,rect.top-86))+"px";
- menu.addEventListener("click",ev=>{const b=ev.target.closest("[data-hat]");if(!b)return;e.articulation=b.dataset.hat;e.active=true;selectedInst="HH";selectedStep=step;closeHatMenu();render();});
- document.body.appendChild(menu);hatMenu=menu;
- const dismiss=ev=>{if(!menu.contains(ev.target)){closeHatMenu();document.removeEventListener("pointerdown",dismiss,true);}};
- setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+let hatTapCount=0,hatTapStep=-1,hatTapTimer=null;
+function registerHatTap(step,event){
+ if(event.detail===0)return;
+ if(hatTapStep!==step){hatTapCount=0;hatTapStep=step;}
+ hatTapCount++;
+ clearTimeout(hatTapTimer);
+ if(hatTapCount>=3){
+  const e=data.tracks.HH[step];
+  e.articulation=e.articulation==="open"?"closed":"open";
+  e.active=true;
+  hatTapCount=0;
+  toast(e.articulation==="open"?"Open Hi-Hat":"Closed Hi-Hat");
+ }else{
+  hatTapTimer=setTimeout(()=>{hatTapCount=0;hatTapStep=-1;},850);
+ }
 }
 function render(){
  ensure();$("title").value=data.title;$("bpm").value=data.tempo;$("bpmValue").textContent=data.tempo;$("barCount").textContent=bars;
@@ -36,12 +37,7 @@ function render(){
   const label=document.createElement("button");label.className="matrix-label"+(id===selectedInst?" selected-label":"");label.textContent=name;label.addEventListener("click",()=>{selectedInst=id;render();});row.appendChild(label);
   data.tracks[id].forEach((e,i)=>{const cell=document.createElement("button");cell.className="matrix-cell"+(e.active?" active":"")+(i===selectedStep&&id===selectedInst?" selected":"")+(i%4===0?" beat-start":"");cell.setAttribute("aria-label",name+", Schritt "+(i+1)+(e.active?", aktiv":", leer"));
    if(e.active){const mark=document.createElement("span");mark.className="matrix-note "+(id==="HH"||id==="CR"||id==="RD"?" cymbal":"")+(e.dynamic==="accent"?" accent":e.dynamic==="ghost"?" ghost":"");mark.textContent=id==="HH"&&e.articulation==="open"?"○":e.dynamic==="accent"?"◆":e.dynamic==="ghost"?"·":(id==="HH"||id==="CR"||id==="RD"?"◇":"◆");if(id==="HH"&&e.articulation==="open")mark.classList.add("open-hat");cell.appendChild(mark);const hand=document.createElement("small");hand.textContent=e.hand;cell.appendChild(hand);}
-   let pressTimer=null;
-   cell.addEventListener("pointerdown",()=>{if(id!=="HH")return;pressTimer=setTimeout(()=>{longPressTriggered=true;showHatMenu(cell,i);},520);});
-   const cancelPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
-   cell.addEventListener("pointerup",cancelPress);cell.addEventListener("pointerleave",cancelPress);cell.addEventListener("pointercancel",cancelPress);
-   cell.addEventListener("contextmenu",ev=>{if(id==="HH"){ev.preventDefault();cancelPress();longPressTriggered=true;showHatMenu(cell,i);}});
-   cell.addEventListener("click",()=>{if(longPressTriggered){longPressTriggered=false;return;}closeHatMenu();selectedInst=id;selectedStep=i;e.active=!e.active;if(id==="HH"&&!e.articulation)e.articulation="closed";render();});row.appendChild(cell);
+   cell.addEventListener("click",ev=>{selectedInst=id;selectedStep=i;e.active=!e.active;if(id==="HH"){if(!e.articulation)e.articulation="closed";registerHatTap(i,ev);}render();});row.appendChild(cell);
   });grid.appendChild(row);
  });
  $("selectedTitle").textContent=`Schritt ${selectedStep+1} · ${instruments.find(x=>x[0]===selectedInst)[1]}`;
