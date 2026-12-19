@@ -80,3 +80,23 @@ main{max-width:1100px;margin:26px auto;padding:0 18px}.project-head{display:flex
   .instrument-hint{grid-column:2;align-self:start}
 }
 @media print{.instrument-picker{display:none!important}}
+
+/* All-instrument note-entry matrix */
+.instrument-tabs{display:none!important}
+#beatGrid{display:block;min-width:690px}
+.matrix-row{display:grid;align-items:stretch;min-height:54px}
+.matrix-head{min-height:38px;margin-bottom:8px}
+.matrix-label{border-radius:8px!important;padding:6px 4px!important;font-size:11px!important;text-align:center;white-space:normal;background:#243440!important;color:#dce7ee!important}
+.matrix-label.selected-label{border-color:var(--blue)!important;color:#9bd7ff!important}
+.matrix-tick{display:flex;align-items:center;justify-content:center;color:#c1ced8;font-size:11px;border:1px solid transparent}
+.matrix-tick.beat-start{border-left:1px solid #536474;font-weight:700;color:#fff}
+.matrix-cell{margin:2px;padding:0!important;min-width:0;height:50px;border-radius:4px!important;border:0!important;border-left:1px dashed #536474!important;background:#202d38!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative}
+.matrix-cell.beat-start{border-left:1px solid #81909b!important}
+.matrix-cell.active{background:#244b42!important}
+.matrix-cell.selected{outline:2px solid var(--blue);outline-offset:-2px}
+.matrix-note{font-size:19px;line-height:20px;font-weight:800;color:#f5f7f8}
+.matrix-note.cymbal{font-size:18px}
+.matrix-note.accent{color:#ffd27b}
+.matrix-note.ghost{opacity:.5}
+.matrix-cell small{font-size:9px;color:#c2d1da;line-height:12px}
+@media(max-width:700px){.matrix-row{min-height:48px}.matrix-label{font-size:10px!important}.matrix-cell{height:44px}}
