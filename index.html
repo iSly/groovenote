@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GrooveNote">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>GrooveNote</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">♫</div><div><strong>GROOVENOTE</strong><small>DRUM NOTATION STUDIO</small></div></div>
+  <div class="top-actions"><button id="newBtn" class="quiet">Neu</button><button id="saveBtn" class="primary">Speichern</button></div>
+</header>
+<main>
+  <section class="project-head">
+    <div><label for="title">PROJEKTNAME</label><input id="title" value="Neuer Groove" maxlength="60"></div>
+    <div class="meter"><span>TAKTART</span><strong>4/4</strong></div>
+    <div class="meter"><span>TAKTE</span><strong id="barCount">1</strong></div>
+  </section>
+  <section class="transport panel">
+    <div class="tempo"><div><span class="eyebrow">TEMPO</span><strong><span id="bpmValue">100</span><small> BPM</small></strong></div><input id="bpm" type="range" min="40" max="220" value="100" aria-label="Tempo"></div>
+    <div class="transport-buttons"><button id="playBtn" class="play">▶ Wiedergabe</button><button id="stopBtn" class="quiet">■ Stop</button><button id="addBarBtn" class="quiet">＋ Takt</button><button id="removeBarBtn" class="quiet">− Takt</button></div>
+  </section>
+  <section class="panel editor-panel">
+    <div class="section-title"><div><span class="eyebrow">SEQUENZER</span><h2>Beat-Editor</h2></div><div class="legend"><span>● aktiv</span><span>R/L Handsatz</span></div></div>
+    <div class="instrument-tabs" id="instrumentTabs"><button class="selected" data-inst="HH">Hi-Hat</button><button data-inst="SN">Snare</button><button data-inst="BD">Bassdrum</button><button data-inst="T1">Tom 1</button><button data-inst="T2">Tom 2</button><button data-inst="CR">Crash</button><button data-inst="RD">Ride</button></div>
+    <div class="grid-wrap"><div id="beatGrid" class="beat-grid"></div></div>
+    <div class="grid-help">Tippen: Schlag an/aus · Schlag auswählen: Handsatz und Dynamik bearbeiten</div>
+  </section>
+  <section class="panel selected-panel">
+    <div class="section-title"><div><span class="eyebrow">DETAILBEARBEITUNG</span><h2 id="selectedTitle">Schritt 1 · Hi-Hat</h2></div><span id="eventStatus" class="status">Kein Schlag</span></div>
+    <div class="edit-controls"><label class="toggle"><input id="activeToggle" type="checkbox"><span>Schlag aktiv</span></label>
+      <div class="control-group"><span class="eyebrow">HANDSATZ</span><div class="segmented"><button data-hand="R" class="chosen">R · Rechts</button><button data-hand="L">L · Links</button></div></div>
+      <div class="control-group"><span class="eyebrow">DYNAMIK</span><div class="segmented dynamics"><button data-dyn="normal" class="chosen">Normal</button><button data-dyn="accent">Akzent ›</button><button data-dyn="ghost">Ghost ( )</button></div></div>
+    </div>
+    <p class="note">Automatische Handsatzvorschläge können manuell überschrieben werden. Manuelle R/L-Korrekturen bleiben beim Speichern erhalten.</p>
+  </section>
+  <section class="panel notation-panel"><div class="section-title"><div><span class="eyebrow">PARTITUR</span><h2>Notationsvorschau</h2></div><button id="printBtn" class="quiet">PDF / Drucken</button></div><div id="notation" class="notation"></div><p class="note">Vereinfachte Drum-Notation. Für professionellen Notensatz mit korrekten Notenhälsen, Balken und Schlagzeugschlüssel ist eine eigene Notensatz-Engine als nächster Ausbauschritt vorgesehen.</p></section>
+  <section class="bottom-actions"><button id="exportBtn" class="quiet">Export JSON</button><label class="import-btn quiet">Import JSON<input id="importFile" type="file" accept="application/json"></label><button id="resetBtn" class="danger">Alles zurücksetzen</button></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div><script src="app.js"></script>
+</body></html>
