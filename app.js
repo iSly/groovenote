@@ -71,14 +71,14 @@ function drumHit(ac,id,dynamic="normal"){
  }
 }
 function playStep(index,ac){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)drumHit(ac,id,e.dynamic);}}
-function stop(){playing=false;clearInterval(timer);timer=null;$("#playBtn").textContent="▶ Wiedergabe";}
-$("#playBtn").addEventListener("click",async()=>{
+function stop(){playing=false;clearInterval(timer);timer=null;$("playBtn").textContent="▶ Wiedergabe";}
+$("playBtn").addEventListener("click",async()=>{
  if(playing){stop();return;}
- const ac=await getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
+ const ac=await getAudio();playing=true;$("playBtn").textContent="Ⅱ Pause";
  let beat=0;const total=bars*stepsPerBar;playStep(beat,ac);beat=(beat+1)%total;
  timer=setInterval(()=>{playStep(beat,ac);beat=(beat+1)%total;},60000/data.tempo/4);
 });
-$("#stopBtn").addEventListener("click",stop);
+$("stopBtn").addEventListener("click",stop);
 window.addEventListener("beforeunload",()=>{if(playing)stop();});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 try{const saved=localStorage.getItem("groovenote-project");if(saved){data=JSON.parse(saved);bars=data.bars||1;}}catch{}
