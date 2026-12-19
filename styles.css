@@ -11,3 +11,18 @@ main{max-width:1100px;margin:26px auto;padding:0 18px}.project-head{display:flex
 .bottom-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.import-btn{display:inline-flex;align-items:center}.import-btn input{display:none}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8f4fb;color:#10202c;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
 @media(max-width:700px){main{margin:17px auto;padding:0 12px}.topbar{padding:0 12px}.top-actions button{padding:8px 10px}.project-head{gap:12px}.project-head input{font-size:21px}.meter{min-width:48px}.transport{align-items:flex-start;flex-direction:column}.tempo{width:100%;justify-content:space-between}.tempo input{width:45%}.transport-buttons{width:100%}.transport-buttons button{flex:1;font-size:12px;padding:9px 7px}.panel{padding:14px;border-radius:14px}.edit-controls{grid-template-columns:1fr 1fr}.edit-controls .control-group:last-child{grid-column:1/-1}.section-title h2{font-size:18px}.legend{display:none}}
 @media print{body{background:white;color:black}.topbar,.transport,.instrument-tabs,.grid-help,.selected-panel,.bottom-actions,.section-title button{display:none!important}.panel{background:white;border:0;padding:0}.notation{background:white}.notation-panel{display:block}main{max-width:none;margin:0;padding:0}.project-head{color:black}.project-head input{color:black}}
+/* Combined percussion staff for PDF/print */
+.print-notation{display:none;background:#fff;color:#17212b;overflow:visible;padding:12px 8px}
+.print-staff{display:grid;grid-template-columns:repeat(var(--steps),minmax(24px,1fr));min-width:0;align-items:center;height:104px;position:relative;background:repeating-linear-gradient(to bottom,transparent 0,transparent 17px,#8d999f 18px,#8d999f 19px);}
+.print-cell{height:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.print-cell:nth-child(4n+1){border-left:1px solid #71808a}
+.print-note{position:absolute;width:11px;height:8px;border-radius:50%;background:#17212b;transform:rotate(-20deg);z-index:1}
+.print-note.cymbal{width:0;height:0;background:transparent;border-radius:0;transform:none}
+.print-note.cymbal:before,.print-note.cymbal:after{content:"";position:absolute;left:-6px;top:-1px;width:13px;height:2px;background:#17212b;transform:rotate(45deg)}
+.print-note.cymbal:after{transform:rotate(-45deg)}
+.print-note.accent:after{content:"›";position:absolute;top:-18px;left:-2px;font-size:15px;font-weight:900}
+.print-note.ghost{opacity:.42}
+.print-hand{position:absolute;bottom:2px;font-size:8px;font-weight:700;color:#324d62;z-index:2}
+.print-barline{position:absolute;right:0;top:10px;height:84px;border-right:2px solid #465966}
+.print-legend{font-size:10px;color:#35495b;margin-top:8px;line-height:1.6}
+@media print{#notation{display:none!important}.print-notation{display:block!important}.print-staff{grid-template-columns:repeat(var(--steps),minmax(0,1fr))}.print-legend{display:block}}
