@@ -1,0 +1,10 @@
+{
+  "name": "GrooveNote – Drum Notation Studio",
+  "short_name": "GrooveNote",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1218",
+  "theme_color": "#101820",
+  "description": "Drum-Grooves erstellen, Handsatz bearbeiten und Notation ansehen.",
+  "icons": []
+}
