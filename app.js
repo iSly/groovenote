@@ -48,23 +48,47 @@ function render(){
 }
 function renderNotation(){
  const root=$("notation");root.innerHTML="";
- instruments.forEach(([id,name])=>{const row=document.createElement("div");row.className="staff-row";const label=document.createElement("div");label.className="staff-label";label.textContent=name;row.appendChild(label);
- data.tracks[id].forEach((e,i)=>{const cell=document.createElement("div");cell.className="staff-cell";if(e.active){const n=document.createElement("span");n.className="notehead "+e.dynamic+(id==="HH"&&e.articulation==="open"?" open-hat-note":"");n.style.setProperty("--pos",({HH:"11px",CR:"5px",RD:"5px",SN:"25px",T1:"19px",T2:"31px",BD:"43px"})[id]);cell.appendChild(n);const s=document.createElement("span");s.className="stick";s.textContent=e.hand+(e.dynamic==="accent"?"!":e.dynamic==="ghost"?"°":"");cell.appendChild(s);}if(i%16===15){const line=document.createElement("span");line.className="barline";cell.appendChild(line);}row.appendChild(cell);});root.appendChild(row);});
- const print=$("printNotation");print.innerHTML="";
  const total=bars*stepsPerBar;
+ const count=document.createElement("div");count.className="preview-count";count.style.setProperty("--steps",total);
+ for(let i=0;i<total;i++){
+  const tick=document.createElement("div");tick.className="preview-count-cell"+(i%4===0?" beat":"")+(i%16===0?" bar-start":"");
+  tick.textContent=i%4===0?String((Math.floor(i/4)%4)+1):i%4===1?"e":i%4===2?"&":"a";
+  count.appendChild(tick);
+ }
+ root.appendChild(count);
+ const staff=document.createElement("div");staff.className="preview-staff";staff.style.setProperty("--steps",total);
+ const positions={CR:7,RD:17,HH:27,T2:47,SN:57,T1:67,BD:87};
+ for(let i=0;i<total;i++){
+  const cell=document.createElement("div");cell.className="preview-cell";
+  for(const [id] of instruments){
+   const e=data.tracks[id][i];if(!e||!e.active)continue;
+   const note=document.createElement("span");
+   note.className="preview-note "+(id==="HH"||id==="CR"||id==="RD"?"cymbal ":"")+e.dynamic+(id==="HH"&&e.articulation==="open"?" open-hat":"");
+   note.style.top=positions[id]+"px";
+   const stem=document.createElement("span");stem.className="preview-stem";note.appendChild(stem);cell.appendChild(note);
+   const hand=document.createElement("span");hand.className="preview-hand";hand.textContent=e.hand+(e.dynamic==="accent"?"!":e.dynamic==="ghost"?"°":"");
+   hand.style.top=(positions[id]+11)+"px";cell.appendChild(hand);
+  }
+  if(i%16===15){const line=document.createElement("span");line.className="preview-barline";cell.appendChild(line);}
+  staff.appendChild(cell);
+ }
+ root.appendChild(staff);
+ const legend=document.createElement("div");legend.className="preview-legend";
+ legend.textContent="Crash · Ride · Hi-Hat (geschlossen / offen) · Snare · Tom 1 · Tom 2 · Bassdrum   |   › Akzent · ° Ghostnote · R/L Handsatz";
+ root.appendChild(legend);
+ const print=$("printNotation");print.innerHTML="";
  const heading=document.createElement("div");heading.className="print-heading";
  const title=document.createElement("strong");title.textContent=data.title||"GrooveNote";
  const meta=document.createElement("span");meta.textContent=`4/4 · ${data.tempo} BPM · ${bars} ${bars===1?"Takt":"Takte"}`;
  heading.append(title,meta);print.appendChild(heading);
- const count=document.createElement("div");count.className="print-count";count.style.setProperty("--steps",total);
+ const printCount=document.createElement("div");printCount.className="print-count";printCount.style.setProperty("--steps",total);
  for(let i=0;i<total;i++){
   const tick=document.createElement("div");tick.className="print-count-cell"+(i%4===0?" beat":"")+(i%16===0?" bar-start":"");
   tick.textContent=i%4===0?String((Math.floor(i/4)%4)+1):i%4===1?"e":i%4===2?"&":"a";
-  count.appendChild(tick);
+  printCount.appendChild(tick);
  }
- print.appendChild(count);
- const staff=document.createElement("div");staff.className="print-staff";staff.style.setProperty("--steps",total);
- const positions={CR:7,RD:17,HH:27,T2:47,SN:57,T1:67,BD:87};
+ print.appendChild(printCount);
+ const printStaff=document.createElement("div");printStaff.className="print-staff";printStaff.style.setProperty("--steps",total);
  for(let i=0;i<total;i++){
   const cell=document.createElement("div");cell.className="print-cell";
   for(const [id] of instruments){
@@ -73,16 +97,16 @@ function renderNotation(){
    note.className="print-note "+(id==="HH"||id==="CR"||id==="RD"?"cymbal ":"")+e.dynamic+(id==="HH"&&e.articulation==="open"?" open-hat":"");
    note.style.top=positions[id]+"px";
    const stem=document.createElement("span");stem.className="print-stem";note.appendChild(stem);cell.appendChild(note);
-   const hand=document.createElement("span");hand.className="print-hand";
-   hand.textContent=e.hand;hand.style.top=(positions[id]+10)+"px";cell.appendChild(hand);
+   const hand=document.createElement("span");hand.className="print-hand";hand.textContent=e.hand;
+   hand.style.top=(positions[id]+10)+"px";cell.appendChild(hand);
   }
   if(i%16===15){const line=document.createElement("span");line.className="print-barline";cell.appendChild(line);}
-  staff.appendChild(cell);
+  printStaff.appendChild(cell);
  }
- print.appendChild(staff);
- const legend=document.createElement("div");legend.className="print-legend";
- legend.innerHTML='<span><b>×</b> Crash</span><span><b>×</b> Ride</span><span><b>× / ○</b> Hi-Hat geschlossen / offen</span><span><b>●</b> Snare</span><span><b>●</b> Tom 1</span><span><b>●</b> Tom 2</span><span><b>●</b> Bassdrum</span><span><b>›</b> Akzent · <b>( )</b> Ghostnote · <b>R/L</b> Handsatz</span>';
- print.appendChild(legend);
+ print.appendChild(printStaff);
+ const legendPrint=document.createElement("div");legendPrint.className="print-legend";
+ legendPrint.innerHTML='<span><b>×</b> Crash</span><span><b>×</b> Ride</span><span><b>× / ○</b> Hi-Hat geschlossen / offen</span><span><b>●</b> Snare</span><span><b>●</b> Tom 1</span><span><b>●</b> Tom 2</span><span><b>●</b> Bassdrum</span><span><b>›</b> Akzent · <b>( )</b> Ghostnote · <b>R/L</b> Handsatz</span>';
+ print.appendChild(legendPrint);
 }
 function changeActive(v){current().active=v;render();}
 $("activeToggle").addEventListener("change",e=>changeActive(e.target.checked));
