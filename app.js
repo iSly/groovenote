@@ -39,10 +39,46 @@ $("exportBtn").addEventListener("click",()=>{data.bars=bars;const blob=new Blob(
 $("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{data=JSON.parse(await f.text());bars=Math.max(1,data.bars||1);data.tempo=data.tempo||100;ensure();selectedStep=0;render();toast("Projekt importiert.");}catch{toast("Datei konnte nicht gelesen werden.");}e.target.value="";});
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
 $("printBtn").addEventListener("click",()=>window.print());
-function tickSound(accent=false){if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=accent?1300:900;gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(accent?.18:.09,audio.currentTime+.004);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.045);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.05);}
-function stop(){playing=false;clearInterval(timer);timer=null;$("playBtn").textContent="▶ Wiedergabe";}
-$("playBtn").addEventListener("click",()=>{if(playing){stop();return;}playing=true;$("playBtn").textContent="Ⅱ Pause";let beat=0;const interval=60000/data.tempo/4;tickSound(true);timer=setInterval(()=>{tickSound(beat%4===0);beat=(beat+1)%16;},interval);});
-$("stopBtn").addEventListener("click",stop);
+function getAudio(){
+ if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+ return audio;
+}
+function envelopeGain(ac,time,peak,attack,decay){
+ const g=ac.createGain();g.gain.setValueAtTime(.0001,time);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),time+attack);
+ g.gain.exponentialRampToValueAtTime(.0001,time+attack+decay);g.connect(ac.destination);return g;
+}
+let noiseBuffer=null;
+function noiseSource(ac,time,duration){
+ if(!noiseBuffer){noiseBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuffer.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ const src=ac.createBufferSource();src.buffer=noiseBuffer;src.start(time);src.stop(time+duration);return src;
+}
+function drumHit(id,dynamic="normal"){
+ const ac=getAudio(),t=ac.currentTime,level=dynamic==="accent"?1.35:dynamic==="ghost"?.32:.8;
+ if(id==="BD"){
+  const o=ac.createOscillator(),g=envelopeGain(ac,t,.9*level,.004,.22);o.type="sine";o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(43,t+.13);o.connect(g);o.start(t);o.stop(t+.24);
+ }else if(id==="SN"){
+  const src=noiseSource(ac,t,.16),filter=ac.createBiquadFilter(),g=envelopeGain(ac,t,.42*level,.002,.13);filter.type="highpass";filter.frequency.value=1200;src.connect(filter);filter.connect(g);
+  const o=ac.createOscillator(),og=envelopeGain(ac,t,.16*level,.002,.09);o.type="triangle";o.frequency.value=185;o.connect(og);o.start(t);o.stop(t+.11);
+ }else if(id==="HH"){
+  const src=noiseSource(ac,t,.055),filter=ac.createBiquadFilter(),g=envelopeGain(ac,t,.22*level,.001,.045);filter.type="highpass";filter.frequency.value=7200;filter.Q.value=.7;src.connect(filter);filter.connect(g);
+ }else if(id==="T1"||id==="T2"){
+  const o=ac.createOscillator(),g=envelopeGain(ac,t,.48*level,.003,.25);o.type="sine";o.frequency.setValueAtTime(id==="T1"?210:145,t);o.frequency.exponentialRampToValueAtTime(id==="T1"?95:68,t+.18);o.connect(g);o.start(t);o.stop(t+.27);
+ }else if(id==="CR"||id==="RD"){
+  const duration=id==="CR"?.9:.42,src=noiseSource(ac,t,duration),filter=ac.createBiquadFilter(),g=envelopeGain(ac,t,(id==="CR"?.28:.2)*level,.002,duration);filter.type="highpass";filter.frequency.value=id==="CR"?4800:3600;src.connect(filter);filter.connect(g);
+  [1,1.34,1.78,2.4].forEach((ratio,i)=>{const o=ac.createOscillator(),og=envelopeGain(ac,t,(id==="CR"?.035:.045)*level,.002,id==="CR"?.65:.28);o.type="square";o.frequency.value=230*ratio*(i+1);o.connect(og);o.start(t);o.stop(t+(id==="CR"?.7:.32));});
+ }
+}
+function playStep(index){for(const [id] of instruments){const e=data.tracks[id][index];if(e&&e.active)drumHit(id,e.dynamic);}}
+function stop(){playing=false;clearInterval(timer);timer=null;$("#playBtn").textContent="▶ Wiedergabe";}
+$("#playBtn").addEventListener("click",()=>{
+ if(playing){stop();return;}
+ getAudio();playing=true;$("#playBtn").textContent="Ⅱ Pause";
+ let beat=0;const total=bars*stepsPerBar;playStep(beat);beat=(beat+1)%total;
+ timer=setInterval(()=>{playStep(beat);beat=(beat+1)%total;},60000/data.tempo/4);
+});
+$("#stopBtn").addEventListener("click",stop);
 window.addEventListener("beforeunload",()=>{if(playing)stop();});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 try{const saved=localStorage.getItem("groovenote-project");if(saved){data=JSON.parse(saved);bars=data.bars||1;}}catch{}
