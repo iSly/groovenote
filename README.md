@@ -8,7 +8,7 @@ GrooveNote ist ein installierbarer Web-App-Prototyp für iPhone und iPad.
 - Individueller R/L-Handsatz
 - Manuelle Handsatzkorrekturen werden gekennzeichnet und bleiben erhalten
 - Dynamik: normal, Akzent, Ghostnote
-- Tempo und einfaches Metronom
+- Tempo, Metronom und echte akustische Drum-Samples
 - Lokales Speichern im Browser
 - JSON-Import/-Export
 - Druckdialog zum PDF-Speichern
@@ -24,4 +24,4 @@ GrooveNote ist ein installierbarer Web-App-Prototyp für iPhone und iPad.
 4. GrooveNote über das neue Symbol starten.
 
 ## Hinweise
-Dies ist eine Alpha-Version. Die Notenvorschau ist bewusst vereinfacht; sie ist noch kein vollständiger professioneller Drum-Notensatz. Die Wiedergabe ist derzeit ein Metronom, noch keine Instrumenten-Sample-Engine. Synchronisierung zwischen Geräten benötigt einen zusätzlichen Cloud-Dienst.
+Dies ist eine Alpha-Version. Die Notenvorschau ist bewusst vereinfacht; sie ist noch kein vollständiger professioneller Drum-Notensatz. Die Drum-Samples stammen aus dem Pearl Master Studio Pack von enoe und stehen unter Creative Commons Attribution 3.0 (CC BY 3.0). Quelle: https://oramics.github.io/sampled/DRUMS/pearl-master-studio/ . Die Samples werden beim ersten Start der Wiedergabe aus der Quelle geladen; für den ersten Ladevorgang ist eine Internetverbindung erforderlich. Synchronisierung zwischen Geräten benötigt einen zusätzlichen Cloud-Dienst.
