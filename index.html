@@ -28,9 +28,17 @@
   </section>
   <section class="panel editor-panel">
     <div class="section-title"><div><span class="eyebrow">SEQUENZER</span><h2>Beat-Editor</h2></div><div class="legend"><span>● aktiv</span><span>R/L Handsatz</span></div></div>
-    <div class="instrument-tabs" id="instrumentTabs"><button class="selected" data-inst="HH">Hi-Hat</button><button data-inst="SN">Snare</button><button data-inst="BD">Bassdrum</button><button data-inst="T1">Tom 1</button><button data-inst="T2">Tom 2</button><button data-inst="CR">Crash</button><button data-inst="RD">Ride</button></div>
+    <div class="instrument-tabs instrument-picker" id="instrumentTabs" aria-label="Instrument auswählen">
+      <button class="instrument-card selected" data-inst="HH" type="button" aria-pressed="true"><span class="instrument-symbol cymbal">×</span><span class="instrument-name">Hi-Hat</span><span class="instrument-hint">geschlossen</span></button>
+      <button class="instrument-card" data-inst="SN" type="button" aria-pressed="false"><span class="instrument-symbol drum">●</span><span class="instrument-name">Snare</span><span class="instrument-hint">Backbeat</span></button>
+      <button class="instrument-card" data-inst="BD" type="button" aria-pressed="false"><span class="instrument-symbol bass">◉</span><span class="instrument-name">Bassdrum</span><span class="instrument-hint">Kick</span></button>
+      <button class="instrument-card" data-inst="T1" type="button" aria-pressed="false"><span class="instrument-symbol tom">◌</span><span class="instrument-name">Tom 1</span><span class="instrument-hint">High Tom</span></button>
+      <button class="instrument-card" data-inst="T2" type="button" aria-pressed="false"><span class="instrument-symbol tom">○</span><span class="instrument-name">Tom 2</span><span class="instrument-hint">Low Tom</span></button>
+      <button class="instrument-card" data-inst="CR" type="button" aria-pressed="false"><span class="instrument-symbol cymbal">✳</span><span class="instrument-name">Crash</span><span class="instrument-hint">Becken</span></button>
+      <button class="instrument-card" data-inst="RD" type="button" aria-pressed="false"><span class="instrument-symbol cymbal">✕</span><span class="instrument-name">Ride</span><span class="instrument-hint">Becken</span></button>
+    </div>
     <div class="grid-wrap"><div id="beatGrid" class="beat-grid"></div></div>
-    <div class="grid-help">Tippen: Schlag an/aus · Schlag auswählen: Handsatz und Dynamik bearbeiten</div>
+    <div class="grid-help">Instrument antippen, danach die 16 Schritte bearbeiten. Ein Schritt wird beim ersten Tippen ausgewählt und beim erneuten Tippen aktiviert oder deaktiviert.</div>
   </section>
   <section class="panel selected-panel">
     <div class="section-title"><div><span class="eyebrow">DETAILBEARBEITUNG</span><h2 id="selectedTitle">Schritt 1 · Hi-Hat</h2></div><span id="eventStatus" class="status">Kein Schlag</span></div>
