@@ -14,7 +14,7 @@ function render(){
  const total=bars*stepsPerBar,cols=`75px repeat(${total},minmax(28px,1fr))`;
  const head=document.createElement("div");head.className="matrix-row matrix-head";head.style.gridTemplateColumns=cols;
  const blank=document.createElement("div");blank.className="matrix-label";blank.textContent="";head.appendChild(blank);
- for(let i=0;i<total;i++){const tick=document.createElement("div");tick.className="matrix-tick"+(i%4===0?" beat-start":"");tick.textContent=i%16===0?String(Math.floor(i/16)+1):(["e","","a"][((i%4)+3)%4]||"&");if(i%4===1)tick.textContent="e";else if(i%4===2)tick.textContent="&";else if(i%4===3)tick.textContent="a";head.appendChild(tick);}
+ for(let i=0;i<total;i++){const tick=document.createElement("div");tick.className="matrix-tick"+(i%4===0?" beat-start":"");tick.textContent=i%4===0?String((Math.floor(i/4)%4)+1):i%4===1?"e":i%4===2?"&":"a";head.appendChild(tick);}
  grid.appendChild(head);
  instruments.forEach(([id,name])=>{
   const row=document.createElement("div");row.className="matrix-row";row.style.gridTemplateColumns=cols;
