@@ -8,6 +8,7 @@ function current(){return data.tracks[selectedInst][selectedStep];}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800);}
 function autoHands(){for(const [id] of instruments){let prev="L";data.tracks[id].forEach(e=>{if(e.active&&!e.manualHand){e.hand=prev==="R"?"L":"R";prev=e.hand;}else if(e.active)prev=e.hand;});}}
 let hatMenu=null,longPressTriggered=false;
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".matrix-cell"))e.preventDefault();});
 function closeHatMenu(){if(hatMenu){hatMenu.remove();hatMenu=null;}}
 function showHatMenu(anchor,step){
  closeHatMenu();
